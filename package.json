@@ -1,0 +1,29 @@
+{
+  "name": "adedonha-online",
+  "version": "1.0.0",
+  "description": "Adedonha (Stop) multiplayer online em tempo real — salas, chat, perfil e ranking.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test_room.mjs && node test_integration.mjs"
+  },
+  "keywords": [
+    "adedonha",
+    "stop",
+    "scattergories",
+    "multiplayer",
+    "socket.io",
+    "game"
+  ],
+  "author": "AndrausP",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

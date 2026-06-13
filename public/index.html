@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0e17" />
+  <title>Adedonha Online — Stop multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ HOME / PERFIL ============ -->
+    <section class="screen active" id="screen-home">
+      <div class="home-wrap">
+        <header class="brand">
+          <div class="brand-logo">🎯</div>
+          <h1 class="brand-title">Adedonha</h1>
+          <p class="brand-sub">Stop multiplayer em tempo real</p>
+        </header>
+
+        <div class="card profile-card">
+          <h2 class="card-title">Seu perfil</h2>
+
+          <label class="field-label" for="nickname">Apelido</label>
+          <input id="nickname" class="input" type="text" maxlength="16" placeholder="Seu nome no jogo" autocomplete="off" />
+
+          <div class="field-label">Avatar</div>
+          <div class="avatar-grid" id="avatar-grid"></div>
+
+          <div class="field-label">Cor</div>
+          <div class="color-grid" id="color-grid"></div>
+
+          <div class="stats-row" id="stats-row">
+            <div class="stat"><span class="stat-num" id="stat-games">0</span><span class="stat-lbl">partidas</span></div>
+            <div class="stat"><span class="stat-num" id="stat-wins">0</span><span class="stat-lbl">vitórias</span></div>
+            <div class="stat"><span class="stat-num" id="stat-points">0</span><span class="stat-lbl">pontos</span></div>
+            <div class="stat"><span class="stat-num" id="stat-best">0</span><span class="stat-lbl">recorde/rodada</span></div>
+          </div>
+        </div>
+
+        <div class="card join-card">
+          <button class="btn btn-primary btn-block" id="btn-create">🚪 Criar sala</button>
+          <div class="divider"><span>ou</span></div>
+          <div class="join-row">
+            <input id="join-code" class="input input-code" type="text" maxlength="5" placeholder="CÓDIGO" autocomplete="off" />
+            <button class="btn btn-secondary" id="btn-join">Entrar</button>
+          </div>
+        </div>
+
+        <footer class="home-footer">
+          <span id="server-stats"></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============ LOBBY ============ -->
+    <section class="screen" id="screen-lobby">
+      <div class="lobby-layout">
+        <div class="lobby-main">
+          <div class="card room-head">
+            <div>
+              <div class="room-code-label">Código da sala</div>
+              <div class="room-code" id="room-code">-----</div>
+            </div>
+            <div class="room-head-actions">
+              <button class="btn btn-ghost btn-icon" id="btn-copy" title="Copiar código">📋</button>
+              <button class="btn btn-ghost btn-icon" id="btn-share" title="Compartilhar">🔗</button>
+              <button class="btn btn-ghost btn-icon btn-leave" id="btn-leave-lobby" title="Sair">🚪</button>
+            </div>
+          </div>
+
+          <div class="card players-card">
+            <h3 class="card-title">Jogadores <span class="pill" id="player-count">0</span></h3>
+            <div class="player-list" id="lobby-players"></div>
+          </div>
+
+          <div class="card config-card">
+            <h3 class="card-title">Configuração <span class="host-only-tag" id="config-tag">host</span></h3>
+
+            <div class="config-block">
+              <label class="field-label">Categorias <span class="muted" id="cat-count"></span></label>
+              <div class="chips" id="category-chips"></div>
+              <div class="add-cat-row host-control">
+                <input id="new-category" class="input" type="text" maxlength="24" placeholder="Nova categoria" />
+                <button class="btn btn-secondary btn-sm" id="btn-add-cat">+</button>
+              </div>
+              <div class="suggested host-control">
+                <span class="muted">Sugestões:</span>
+                <div class="chips chips-suggested" id="suggested-chips"></div>
+              </div>
+            </div>
+
+            <div class="config-grid host-control">
+              <div>
+                <label class="field-label" for="cfg-rounds">Rodadas</label>
+                <input id="cfg-rounds" class="input" type="number" min="1" max="20" value="5" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-time">Tempo (s)</label>
+                <input id="cfg-time" class="input" type="number" min="20" max="300" value="60" />
+              </div>
+            </div>
+
+            <label class="checkbox-row host-control">
+              <input type="checkbox" id="cfg-hardletters" />
+              <span>Incluir letras difíceis (K, W, Y)</span>
+            </label>
+
+            <div class="config-readonly" id="config-readonly"></div>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-start host-control" id="btn-start">▶️ Iniciar partida</button>
+          <p class="waiting-host" id="waiting-host">Aguardando o host iniciar a partida…</p>
+        </div>
+
+        <aside class="chat-panel" id="lobby-chat">
+          <h3 class="card-title">Chat</h3>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" class="input" type="text" maxlength="240" placeholder="Mensagem…" autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" id="btn-chat-send">➤</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ JOGO (RODADA) ============ -->
+    <section class="screen" id="screen-game">
+      <div class="game-layout">
+        <div class="game-main">
+          <div class="game-topbar card">
+            <div class="round-info">
+              <span class="round-badge" id="game-round">Rodada 1/5</span>
+            </div>
+            <div class="letter-display" id="game-letter">A</div>
+            <div class="timer-wrap">
+              <svg class="timer-ring" viewBox="0 0 120 120">
+                <circle class="timer-bg" cx="60" cy="60" r="52" />
+                <circle class="timer-fg" id="timer-fg" cx="60" cy="60" r="52" />
+              </svg>
+              <span class="timer-text" id="timer-text">60</span>
+            </div>
+          </div>
+
+          <div class="answers-grid" id="answers-grid"></div>
+
+          <button class="btn btn-stop" id="btn-stop">
+            <span class="stop-big">STOP!</span>
+            <span class="stop-sub">acabei — todos param</span>
+          </button>
+          <div class="stop-alert" id="stop-alert" hidden></div>
+        </div>
+
+        <aside class="game-side">
+          <div class="card mini-players-card">
+            <h3 class="card-title">Status</h3>
+            <div class="mini-players" id="game-players"></div>
+          </div>
+          <div class="chat-panel chat-panel-game" id="game-chat">
+            <h3 class="card-title">Chat</h3>
+            <div class="chat-messages" id="chat-messages-game"></div>
+            <div class="chat-input-row">
+              <input id="chat-input-game" class="input" type="text" maxlength="240" placeholder="Mensagem…" autocomplete="off" />
+              <button class="btn btn-secondary btn-sm" id="btn-chat-send-game">➤</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ REVIEW (VALIDAÇÃO) ============ -->
+    <section class="screen" id="screen-review">
+      <div class="review-wrap">
+        <div class="card review-head">
+          <div>
+            <h2 class="card-title">Conferência da rodada</h2>
+            <p class="muted">Letra <strong id="review-letter" class="review-letter">A</strong> · contestem respostas inválidas</p>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-primary host-control" id="btn-confirm-scores">✓ Confirmar pontuação</button>
+            <span class="waiting-host" id="review-waiting">Aguardando o host confirmar…</span>
+          </div>
+        </div>
+        <div class="review-categories" id="review-categories"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADO DA RODADA ============ -->
+    <section class="screen" id="screen-results">
+      <div class="results-wrap">
+        <div class="card">
+          <h2 class="card-title" id="results-title">Placar — Rodada 1/5</h2>
+          <div class="ranking-list" id="round-ranking"></div>
+          <div class="results-actions">
+            <button class="btn btn-primary btn-block host-control" id="btn-next-round">Próxima rodada ▶️</button>
+            <p class="waiting-host" id="results-waiting">Aguardando o host continuar…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADO FINAL ============ -->
+    <section class="screen" id="screen-final">
+      <div class="final-wrap">
+        <div class="confetti" id="confetti"></div>
+        <h2 class="final-title">🏆 Fim de jogo!</h2>
+        <div class="podium" id="podium"></div>
+        <div class="card">
+          <h3 class="card-title">Classificação final</h3>
+          <div class="ranking-list" id="final-ranking"></div>
+        </div>
+        <div class="final-actions">
+          <button class="btn btn-primary host-control" id="btn-play-again">🔄 Jogar de novo</button>
+          <button class="btn btn-secondary" id="btn-back-home">🏠 Início</button>
+          <p class="waiting-host" id="final-waiting">Aguardando o host…</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/profile.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
